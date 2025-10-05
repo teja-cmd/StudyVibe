@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyVibe - Level Up Your Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f3e7ff 0%, #fce4ec 25%, #e3f2fd 50%, #e0f7fa 75%, #f3e7ff 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .app-container {
+            min-height: 100vh;
+        }
+
+        .app-container.logged-in {
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            display: none;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.show {
+            display: flex;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #9333ea, #ec4899, #f97316);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s ease infinite;
+            font-size: 28px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text h2 {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #7c3aed, #db2777, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px;
+            background: linear-gradient(135deg, #faf5ff, #fce7f3);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            text-decoration: none;
+            color: #374151;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--gradient-from), var(--gradient-to));
+            color: white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transform: scale(1.02);
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gradient-from), var(--gradient-to));
+            transition: all 0.3s ease;
+        }
+
+        .nav-link.active .nav-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-cards {
+            padding: 12px;
+            margin-top: 32px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .stat-card.streak {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+        }
+
+        .stat-card.xp {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+        }
+
+        .stat-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .user-card {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-email {
+            font-size: 12px;
+            opacity: 0.8;
+            whitespace: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .login-card {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .login-card p {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            display: none;
+            flex-direction: column;
+        }
+
+        .main-content.show {
+            display: flex;
+        }
+
+        .mobile-header {
+            display: none;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 16px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #f97316, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+        }
+
+        .page-subtitle {
+            font-size: 20px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 128px;
+            height: 128px;
+            background: var(--gradient);
+            opacity: 0.1;
+            border-radius: 50%;
+            transform: translate(32px, -32px);
+        }
+
+        .stat-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-text p {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #1f2937, #111827);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(229, 231, 235, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-content {
+            padding: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #9333ea, #ec4899, #f97316);
+            color: white;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 24px rgba(147, 51, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .goal-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .goal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .goal-card-header {
+            padding: 20px;
+        }
+
+        .goal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .goal-subject {
+            font-size: 14px;
+            color: #9333ea;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .goal-description {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-status {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-priority {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 64px 32px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            color: #9ca3af;
+            margin-bottom: 24px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #9333ea;
+            box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .motivational-quote {
+            background: linear-gradient(135deg, #faf5ff, #fce7f3, #fff7ed);
+            padding: 32px;
+            border-radius: 24px;
+            border: 1px solid #e9d5ff;
+            text-align: center;
+            margin-top: 48px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .quote-text {
+            font-size: 24px;
+            font-style: italic;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .quote-author {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .menu-toggle {
+                background: transparent;
+                border: none;
+                padding: 8px;
+                cursor: pointer;
+                border-radius: 8px;
+                transition: background 0.3s ease;
+            }
+
+            .menu-toggle:hover {
+                background: rgba(255, 255, 255, 0.5);
+            }
+
+            .content-area {
+                padding: 16px;
+            }
+
+            .page-title {
+                font-size: 32px;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .goals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Auth Pages Styles */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 48px;
+            max-width: 480px;
+            width: 100%;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .auth-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #9333ea, #ec4899, #f97316);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+            animation: pulse 2s ease infinite;
+        }
+
+        .auth-title {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #7c3aed, #db2777, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        .auth-form {
+            margin-top: 32px;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 24px 0;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .auth-divider span {
+            padding: 0 16px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 24px;
+            color: #6b7280;
+        }
+
+        .auth-toggle a {
+            color: #9333ea;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .auth-toggle a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .form-group.password-field {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Login Page -->
+        <div class="auth-container" id="loginPage">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">🧠</div>
+                    <h1 class="auth-title">Welcome Back!</h1>
+                    <p class="auth-subtitle">Log in to continue your learning journey</p>
+                </div>
+
+                <div class="error-message" id="loginError"></div>
+
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="loginEmail" placeholder="your.email@example.com" required>
+                    </div>
+
+                    <div class="form-group password-field">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">👁️</button>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="rememberMe">
+                            <span style="font-size: 14px; color: #6b7280;">Remember me</span>
+                        </label>
+                        <a href="#" style="font-size: 14px; color: #9333ea; text-decoration: none;" onclick="alert('Password reset would be implemented here')">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        🚀 Log In
+                    </button>
+                </form>
+
+                <div class="auth-toggle">
+                    Don't have an account? <a onclick="showRegister()">Sign up here</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div class="auth-container hidden" id="registerPage">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">🧠</div>
+                    <h1 class="auth-title">Join StudyVibe</h1>
+                    <p class="auth-subtitle">Start your learning journey today</p>
+                </div>
+
+                <div class="error-message" id="registerError"></div>
+                <div class="success-message" id="registerSuccess"></div>
+
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="registerName" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" id="registerEmail" placeholder="your.email@example.com" required>
+                    </div>
+
+                    <div class="form-group password-field">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="Create a strong password" required minlength="6">
+                        <button type="button" class="password-toggle" onclick="togglePassword('registerPassword')">👁️</button>
+                    </div>
+
+                    <div class="form-group password-field">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" class="form-input" id="registerConfirmPassword" placeholder="Re-enter your password" required minlength="6">
+                        <button type="button" class="password-toggle" onclick="togglePassword('registerConfirmPassword')">👁️</button>
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: flex; align-items: start; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="acceptTerms" required style="margin-top: 4px;">
+                            <span style="font-size: 14px; color: #6b7280;">I agree to the Terms of Service and Privacy Policy</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        ✨ Create Account
+                    </button>
+                </form>
+
+                <div class="auth-toggle">
+                    Already have an account? <a onclick="showLogin()">Log in here</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">🧠</div>
+                <div class="logo-text">
+                    <h2>StudyVibe</h2>
+                    <p>✨ Level Up Your Learning</p>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <nav class="nav-section">
+                    <div class="nav-label">🚀 Navigation</div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link active" data-page="dashboard" style="--gradient-from: #3b82f6; --gradient-to: #06b6d4;">
+                                <span class="nav-icon">📊</span>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-page="goals" style="--gradient-from: #9333ea; --gradient-to: #ec4899;">
+                                <span class="nav-icon">🎯</span>
+                                <span>My Goals</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-page="achievements" style="--gradient-from: #f59e0b; --gradient-to: #f97316;">
+                                <span class="nav-icon">🏆</span>
+                                <span>Achievements</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-page="streaks" style="--gradient-from: #ef4444; --gradient-to: #ec4899;">
+                                <span class="nav-icon">⚡</span>
+                                <span>Study Streaks</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-page="profile" style="--gradient-from: #6366f1; --gradient-to: #8b5cf6;">
+                                <span class="nav-icon">👤</span>
+                                <span>My Profile</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="stats-cards">
+                    <div class="stat-card streak">
+                        <div class="stat-info">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-label">Study Streak</div>
+                        </div>
+                        <div class="stat-value">7 days</div>
+                    </div>
+                    <div class="stat-card xp">
+                        <div class="stat-info">
+                            <div class="stat-icon">⚡</div>
+                            <div class="stat-label">XP Points</div>
+                        </div>
+                        <div class="stat-value">1,250</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-card" id="userCard">
+                    <div class="user-avatar">JD</div>
+                    <div class="user-info">
+                        <div class="user-name">John Doe</div>
+                        <div class="user-email">john@example.com</div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">🚪</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <header class="mobile-header">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 style="font-size: 18px; font-weight: bold; background: linear-gradient(135deg, #7c3aed, #db2777); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">StudyVibe</h1>
+                <div class="user-avatar" style="width: 40px; height: 40px; background: #e9d5ff; color: #7c3aed;">JD</div>
+            </header>
+
+            <div class="content-area" id="contentArea">
+                <!-- Dashboard Page -->
+                <div class="page" id="dashboard-page">
+                    <div class="page-header">
+                        <h1 class="page-title">Welcome Back! ✨</h1>
+                        <p class="page-subtitle">Ready to crush your study goals today?</p>
+                    </div>
+
+                    <div class="dashboard-stats">
+                        <div class="stat-box" style="--gradient: linear-gradient(135deg, #3b82f6, #6366f1);">
+                            <div class="stat-content">
+                                <div class="stat-text">
+                                    <p>Total Goals</p>
+                                    <div class="stat-number">5</div>
+                                </div>
+                                <div class="stat-icon-box" style="background: linear-gradient(135deg, #3b82f6, #6366f1);">
+                                    🎯
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-box" style="--gradient: linear-gradient(135deg, #10b981, #14b8a6);">
+                            <div class="stat-content">
+                                <div class="stat-text">
+                                    <p>Completed</p>
+                                    <div class="stat-number">2</div>
+                                </div>
+                                <div class="stat-icon-box" style="background: linear-gradient(135deg, #10b981, #14b8a6);">
+                                    ✅
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-box" style="--gradient: linear-gradient(135deg, #f59e0b, #eab308);">
+                            <div class="stat-content">
+                                <div class="stat-text">
+                                    <p>In Progress</p>
+                                    <div class="stat-number">3</div>
+                                </div>
+                                <div class="stat-icon-box" style="background: linear-gradient(135deg, #f59e0b, #eab308);">
+                                    📈
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-box" style="--gradient: linear-gradient(135deg, #a855f7, #ec4899);">
+                            <div class="stat-content">
+                                <div class="stat-text">
+                                    <p>Study Hours</p>
+                                    <div class="stat-number">24h</div>
+                                </div>
+                                <div class="stat-icon-box" style="background: linear-gradient(135deg, #a855f7, #ec4899);">
+                                    ⏰
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                📚 Recent Study Goals
+                            </h2>
+                        </div>
+                        <div class="card-content">
+                            <div id="recentGoalsContainer"></div>
+                        </div>
+                    </div>
+
+                    <div class="motivational-quote">
+                        <p class="quote-text">"Success is the sum of small efforts, repeated day in and day out." ✨</p>
+                        <p class="quote-author">- Robert Collier</p>
+                    </div>
+                </div>
+
+                <!-- Goals Page -->
+                <div class="page hidden" id="goals-page">
+                    <div class="page-header">
+                        <h1 class="page-title" style="background: linear-gradient(135deg, #3b82f6, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Study Goals</h1>
+                        <p class="page-subtitle">Create and manage your academic objectives</p>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <input type="search" placeholder="Search goals..." class="form-input" style="max-width: 400px;" id="goalSearch">
+                        <button class="btn btn-primary" onclick="openGoalModal()">
+                            ➕ Create New Goal
+                        </button>
+                    </div>
+
+                    <div class="goals-grid" id="goalsGrid"></div>
+                </div>
+
+                <!-- Achievements Page -->
+                <div class="page hidden" id="achievements-page">
+                    <div class="page-header">
+                        <h1 class="page-title" style="background: linear-gradient(135deg, #f59e0b, #f97316, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🏆 Achievements</h1>
+                        <p class="page-subtitle">Celebrate your learning journey!</p>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; gap: 32px; margin-bottom: 48px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: bold; color: #9333ea;">1,250</div>
+                            <div style="color: #6b7280; font-size: 14px;">Total XP</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: bold; color: #10b981;">8</div>
+                            <div style="color: #6b7280; font-size: 14px;">Unlocked</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: bold; color: #f97316;">12</div>
+                            <div style="color: #6b7280; font-size: 14px;">Total</div>
+                        </div>
+                    </div>
+
+                    <div id="achievementsContainer"></div>
+                </div>
+
+                <!-- Streaks Page -->
+                <div class="page hidden" id="streaks-page">
+                    <div class="page-header">
+                        <h1 class="page-title" style="background: linear-gradient(135deg, #ef4444, #ec4899, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🔥 Study Streaks</h1>
+                        <p class="page-subtitle">Keep the momentum going!</p>
+                    </div>
+
+                    <div class="card" style="background: linear-gradient(135deg, #f97316, #ef4444, #ec4899); color: white; margin-bottom: 48px;">
+                        <div class="card-content" style="text-align: center; padding: 48px;">
+                            <div style="font-size: 72px; font-weight: 900; margin-bottom: 16px;">7</div>
+                            <h2 style="font-size: 32px; font-weight: bold; margin-bottom: 8px;">Day Streak</h2>
+                            <p style="font-size: 18px; opacity: 0.9;">You're on fire! Keep it up!</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">📅 This Week's Activity</h2>
+                        </div>
+                        <div class="card-content">
+                            <div id="weeklyActivityGrid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Page -->
+                <div class="page hidden" id="profile-page">
+                    <div class="page-header">
+                        <h1 class="page-title" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">👤 My Profile</h1>
+                        <p class="page-subtitle">Manage your account settings</p>
+                    </div>
+
+                    <div style="max-width: 800px; margin: 0 auto;">
+                        <!-- Profile Header Card -->
+                        <div class="card" style="margin-bottom: 24px;">
+                            <div class="card-content" style="text-align: center; padding: 48px;">
+                                <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 48px; font-weight: bold; color: white; box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);" id="profileAvatar">
+                                    JD
+                                </div>
+                                <h2 style="font-size: 32px; font-weight: bold; color: #1f2937; margin-bottom: 8px;" id="profileName">John Doe</h2>
+                                <p style="color: #6b7280; font-size: 16px; margin-bottom: 16px;" id="profileEmail">john@example.com</p>
+                                <div style="display: inline-flex; gap: 12px; margin-top: 16px;">
+                                    <span class="badge" style="background: linear-gradient(135deg, #10b981, #14b8a6); color: white; padding: 8px 16px;">Member since 2025</span>
+                                    <span class="badge" style="background: linear-gradient(135deg, #f59e0b, #f97316); color: white; padding: 8px 16px;">Level 5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Information -->
+                        <div class="card" style="margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h2 class="card-title">📋 Account Information</h2>
+                            </div>
+                            <div class="card-content">
+                                <form id="profileForm">
+                                    <div class="form-group">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text" class="form-input" id="profileFullName" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email" class="form-input" id="profileEmailInput" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Bio</label>
+                                        <textarea class="form-textarea" id="profileBio" rows="3" placeholder="Tell us about yourself..."></textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-input" id="profilePhone" placeholder="+1 (555) 000-0000">
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                        <div class="form-group">
+                                            <label class="form-label">Study Field</label>
+                                            <select class="form-select" id="profileField">
+                                                <option value="">Select field</option>
+                                                <option value="computer_science">Computer Science</option>
+                                                <option value="mathematics">Mathematics</option>
+                                                <option value="physics">Physics</option>
+                                                <option value="chemistry">Chemistry</option>
+                                                <option value="biology">Biology</option>
+                                                <option value="engineering">Engineering</option>
+                                                <option value="business">Business</option>
+                                                <option value="arts">Arts</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Education Level</label>
+                                            <select class="form-select" id="profileEducation">
+                                                <option value="">Select level</option>
+                                                <option value="high_school">High School</option>
+                                                <option value="undergraduate">Undergraduate</option>
+                                                <option value="graduate">Graduate</option>
+                                                <option value="postgraduate">Postgraduate</option>
+                                                <option value="professional">Professional</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="success-message" id="profileSuccess"></div>
+
+                                    <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                                        <button type="button" class="btn" style="background: #e5e7eb; color: #374151;" onclick="loadProfile()">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="card" style="margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h2 class="card-title">🔒 Change Password</h2>
+                            </div>
+                            <div class="card-content">
+                                <form id="passwordForm">
+                                    <div class="form-group password-field">
+                                        <label class="form-label">Current Password</label>
+                                        <input type="password" class="form-input" id="currentPassword" required>
+                                        <button type="button" class="password-toggle" onclick="togglePassword('currentPassword')">👁️</button>
+                                    </div>
+
+                                    <div class="form-group password-field">
+                                        <label class="form-label">New Password</label>
+                                        <input type="password" class="form-input" id="newPassword" required minlength="6">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('newPassword')">👁️</button>
+                                    </div>
+
+                                    <div class="form-group password-field">
+                                        <label class="form-label">Confirm New Password</label>
+                                        <input type="password" class="form-input" id="confirmNewPassword" required minlength="6">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('confirmNewPassword')">👁️</button>
+                                    </div>
+
+                                    <div class="error-message" id="passwordError"></div>
+                                    <div class="success-message" id="passwordSuccess"></div>
+
+                                    <div style="display: flex; justify-content: flex-end;">
+                                        <button type="submit" class="btn btn-primary">🔑 Update Password</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Statistics -->
+                        <div class="card" style="margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h2 class="card-title">📊 Your Statistics</h2>
+                            </div>
+                            <div class="card-content">
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+                                    <div style="text-align: center; padding: 24px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 12px;">
+                                        <div style="font-size: 36px; font-weight: bold; color: #1e40af;">5</div>
+                                        <div style="color: #1e40af; font-size: 14px; font-weight: 600;">Total Goals</div>
+                                    </div>
+                                    <div style="text-align: center; padding: 24px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 12px;">
+                                        <div style="font-size: 36px; font-weight: bold; color: #065f46;">24h</div>
+                                        <div style="color: #065f46; font-size: 14px; font-weight: 600;">Study Hours</div>
+                                    </div>
+                                    <div style="text-align: center; padding: 24px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 12px;">
+                                        <div style="font-size: 36px; font-weight: bold; color: #92400e;">1,250</div>
+                                        <div style="color: #92400e; font-size: 14px; font-weight: 600;">XP Points</div>
+                                    </div>
+                                    <div style="text-align: center; padding: 24px; background: linear-gradient(135deg, #fce7f3, #fbcfe8); border-radius: 12px;">
+                                        <div style="font-size: 36px; font-weight: bold; color: #831843;">7</div>
+                                        <div style="color: #831843; font-size: 14px; font-weight: 600;">Day Streak</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="card" style="border: 2px solid #fee2e2; margin-bottom: 24px;">
+                            <div class="card-header" style="background: #fef2f2;">
+                                <h2 class="card-title" style="color: #991b1b;">⚠️ Danger Zone</h2>
+                            </div>
+                            <div class="card-content">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <div>
+                                        <h3 style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">Log Out</h3>
+                                        <p style="color: #6b7280; font-size: 14px;">Sign out of your account</p>
+                                    </div>
+                                    <button class="btn" style="background: #dc2626; color: white;" onclick="logout()">
+                                        🚪 Log Out
+                                    </button>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid #fee2e2;">
+                                    <div>
+                                        <h3 style="font-weight: 600; color: #1f2937; margin-bottom: 4px;">Delete Account</h3>
+                                        <p style="color: #6b7280; font-size: 14px;">Permanently delete your account and all data</p>
+                                    </div>
+                                    <button class="btn" style="background: #7f1d1d; color: white;" onclick="deleteAccount()">
+                                        🗑️ Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Goal Modal -->
+    <div class="modal" id="goalModal">
+        <div class="modal-content">
+            <div class="card-header">
+                <h2 class="card-title" id="modalTitle">Create New Study Goal</h2>
+            </div>
+            <div class="card-content">
+                <form id="goalForm">
+                    <div class="form-group">
+                        <label class="form-label">Goal Title *</label>
+                        <input type="text" class="form-input" id="goalTitle" placeholder="e.g., Master Calculus for Final Exam" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subject/Course</label>
+                        <input type="text" class="form-input" id="goalSubject" placeholder="e.g., Mathematics, Physics">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="goalDescription" rows="3" placeholder="Describe your study goal..."></textarea>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Target Date *</label>
+                            <input type="date" class="form-input" id="goalTargetDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Planned Study Hours</label>
+                            <input type="number" class="form-input" id="goalHours" min="0" placeholder="e.g., 40">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label class="form-label">Priority Level</label>
+                            <select class="form-select" id="goalPriority">
+                                <option value="high">High Priority</option>
+                                <option value="medium" selected>Medium Priority</option>
+                                <option value="low">Low Priority</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="goalStatus">
+                                <option value="not_started" selected>Not Started</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                                <option value="paused">Paused</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn" style="background: #e5e7eb; color: #374151;" onclick="closeGoalModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Goal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User Authentication Storage
+        let users = [
+            {
+                id: 1,
+                name: "John Doe",
+                email: "john@example.com",
+                password: "password123", // In production, this would be hashed
+                bio: "Passionate learner exploring various fields of study",
+                phone: "+1 (555) 123-4567",
+                studyField: "computer_science",
+                education: "undergraduate",
+                memberSince: "2025"
+            }
+        ];
+
+        let currentUser = null;
+
+        // Check if user is already logged in
+        function checkAuth() {
+            // Check session storage for logged in user
+            const savedUser = sessionStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        // Show Login Page
+        function showLogin() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('sidebar').classList.remove('show');
+            document.getElementById('mainContent').classList.remove('show');
+            document.querySelector('.app-container').classList.remove('logged-in');
+        }
+
+        // Show Register Page
+        function showRegister() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+            document.getElementById('sidebar').classList.remove('show');
+            document.getElementById('mainContent').classList.remove('show');
+            document.querySelector('.app-container').classList.remove('logged-in');
+        }
+
+        // Show App (after successful login)
+        function showApp() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('sidebar').classList.add('show');
+            document.getElementById('mainContent').classList.add('show');
+            document.querySelector('.app-container').classList.add('logged-in');
+            
+            // Update user card
+            updateUserCard();
+            
+            // Navigate to dashboard
+            navigateToPage('dashboard');
+        }
+
+        // Update User Card in Sidebar
+        function updateUserCard() {
+            if (currentUser) {
+                const userCard = document.getElementById('userCard');
+                const initials = getInitials(currentUser.name);
+                
+                userCard.innerHTML = `
+                    <div class="user-avatar">${initials}</div>
+                    <div class="user-info">
+                        <div class="user-name">${currentUser.name}</div>
+                        <div class="user-email">${currentUser.email}</div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">🚪</button>
+                `;
+            }
+        }
+
+        // Get User Initials
+        function getInitials(name) {
+            if (!name) return '?';
+            const names = name.split(' ');
+            if (names.length > 1) {
+                return names[0].charAt(0) + names[names.length - 1].charAt(0);
+            }
+            return name.charAt(0);
+        }
+
+        // Toggle Password Visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const button = input.nextElementSibling;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        // Login Form Submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorMsg = document.getElementById('loginError');
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                // Success
+                currentUser = {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email
+                };
+                
+                // Save to session storage
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                // Show success and redirect
+                errorMsg.classList.remove('show');
+                showApp();
+                
+                // Reset form
+                this.reset();
+            } else {
+                // Error
+                errorMsg.textContent = '❌ Invalid email or password. Please try again.';
+                errorMsg.classList.add('show');
+            }
+        });
+
+        // Register Form Submission
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const errorMsg = document.getElementById('registerError');
+            const successMsg = document.getElementById('registerSuccess');
+            
+            // Reset messages
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+            
+            // Validation
+            if (password !== confirmPassword) {
+                errorMsg.textContent = '❌ Passwords do not match!';
+                errorMsg.classList.add('show');
+                return;
+            }
+            
+            if (password.length < 6) {
+                errorMsg.textContent = '❌ Password must be at least 6 characters long!';
+                errorMsg.classList.add('show');
+                return;
+            }
+            
+            // Check if email already exists
+            if (users.find(u => u.email === email)) {
+                errorMsg.textContent = '❌ An account with this email already exists!';
+                errorMsg.classList.add('show');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: users.length + 1,
+                name: name,
+                email: email,
+                password: password // In production, this would be hashed
+            };
+            
+            users.push(newUser);
+            
+            // Show success message
+            successMsg.textContent = '✅ Account created successfully! You can now log in.';
+            successMsg.classList.add('show');
+            
+            // Reset form
+            this.reset();
+            
+            // Redirect to login after 2 seconds
+            setTimeout(() => {
+                showLogin();
+                // Pre-fill email
+                document.getElementById('loginEmail').value = email;
+            }, 2000);
+        });
+
+        // Logout Function
+        function logout() {
+            if (confirm('Are you sure you want to log out?')) {
+                // Clear current user
+                currentUser = null;
+                
+                // Remove from session storage
+                sessionStorage.removeItem('currentUser');
+                
+                // Reset all forms
+                document.getElementById('loginForm').reset();
+                document.getElementById('registerForm').reset();
+                
+                // Clear any error/success messages
+                document.querySelectorAll('.error-message, .success-message').forEach(msg => {
+                    msg.classList.remove('show');
+                });
+                
+                // Show login page
+                showLogin();
+            }
+        }
+
+        // Data Storage (In-Memory)
+        let goals = [
+            {
+                id: 1,
+                title: "Master Calculus for Final Exam",
+                subject: "Mathematics",
+                description: "Complete all practice problems and review key concepts",
+                target_date: "2025-12-15",
+                priority: "high",
+                status: "in_progress",
+                study_hours_planned: 40,
+                study_hours_completed: 15,
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 2,
+                title: "Learn React Fundamentals",
+                subject: "Computer Science",
+                description: "Build a portfolio project using React",
+                target_date: "2025-11-30",
+                priority: "medium",
+                status: "in_progress",
+                study_hours_planned: 30,
+                study_hours_completed: 8,
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 3,
+                title: "Complete Physics Lab Reports",
+                subject: "Physics",
+                description: "Finish all pending lab assignments",
+                target_date: "2025-10-20",
+                priority: "high",
+                status: "not_started",
+                study_hours_planned: 20,
+                study_hours_completed: 0,
+                created_at: new Date().toISOString()
+            }
+        ];
+
+        let achievements = [
+            { title: "First Goal", desc: "Create your first study goal", icon: "🎯", unlocked: true, points: 50, category: "goals" },
+            { title: "Goal Crusher", desc: "Complete 5 study goals", icon: "🏆", unlocked: false, points: 200, category: "goals" },
+            { title: "First Focus", desc: "Complete your first focus session", icon: "🧠", unlocked: true, points: 25, category: "focus" },
+            { title: "Deep Focus", desc: "Study for 10 hours total", icon: "⚡", unlocked: true, points: 150, category: "focus" },
+            { title: "Getting Started", desc: "Study 3 days in a row", icon: "🌱", unlocked: true, points: 75, category: "streak" },
+            { title: "On Fire", desc: "Study 7 days in a row", icon: "🔥", unlocked: true, points: 200, category: "streak" },
+            { title: "Unstoppable", desc: "Study 30 days in a row", icon: "💎", unlocked: false, points: 1000, category: "streak" },
+            { title: "Team Player", desc: "Join a study group", icon: "🤝", unlocked: false, points: 100, category: "collaboration" }
+        ];
+
+        let currentPage = 'dashboard';
+        let editingGoalId = null;
+
+        // Navigation
+        function navigateToPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // Show selected page
+            const pageElement = document.getElementById(`${pageName}-page`);
+            if (pageElement) {
+                pageElement.classList.remove('hidden');
+            }
+
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageName) {
+                    link.classList.add('active');
+                }
+            });
+
+            currentPage = pageName;
+
+            // Render page content
+            renderPageContent(pageName);
+
+            // Close sidebar on mobile
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        }
+
+        function renderPageContent(pageName) {
+            switch(pageName) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'goals':
+                    renderGoals();
+                    break;
+                case 'achievements':
+                    renderAchievements();
+                    break;
+                case 'streaks':
+                    renderStreaks();
+                    break;
+                case 'profile':
+                    renderProfile();
+                    break;
+            }
+        }
+
+        // Dashboard Rendering
+        function renderDashboard() {
+            const container = document.getElementById('recentGoalsContainer');
+            const recentGoals = goals.slice(0, 3);
+
+            if (recentGoals.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <h3 class="empty-title">No Study Goals Yet</h3>
+                        <p class="empty-text">Create your first study goal to start tracking your progress!</p>
+                        <button class="btn btn-primary" onclick="navigateToPage('goals')">Create Your First Goal</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recentGoals.map(goal => {
+                const progress = goal.study_hours_planned > 0 
+                    ? Math.round((goal.study_hours_completed / goal.study_hours_planned) * 100) 
+                    : 0;
+                
+                const daysLeft = Math.ceil((new Date(goal.target_date) - new Date()) / (1000 * 60 * 60 * 24));
+
+                return `
+                    <div class="goal-card" style="margin-bottom: 16px;">
+                        <div class="goal-card-header">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div style="flex: 1;">
+                                    <h3 class="goal-title">${goal.title}</h3>
+                                    ${goal.subject ? `<p class="goal-subject">${goal.subject}</p>` : ''}
+                                </div>
+                                <span class="badge badge-status">${formatStatus(goal.status)}</span>
+                            </div>
+                            ${goal.description ? `<p class="goal-description">${goal.description}</p>` : ''}
+                            <div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress}%"></div>
+                                </div>
+                                <div class="progress-text">
+                                    <span>Progress</span>
+                                    <span style="font-weight: 600; color: #3b82f6;">${progress}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 20px; border-top: 1px solid #e5e7eb;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #6b7280;">
+                                <div style="display: flex; gap: 16px;">
+                                    <span>📅 Due ${formatDate(goal.target_date)}</span>
+                                    ${goal.study_hours_planned ? `<span>⏰ ${goal.study_hours_completed}h / ${goal.study_hours_planned}h</span>` : ''}
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    ${daysLeft >= 0 ? `<span class="badge" style="background: ${daysLeft <= 3 ? '#fee2e2' : '#dbeafe'}; color: ${daysLeft <= 3 ? '#991b1b' : '#1e40af'};">${daysLeft} days left</span>` : ''}
+                                    <span class="badge badge-priority">${formatPriority(goal.priority)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Goals Rendering
+        function renderGoals() {
+            const container = document.getElementById('goalsGrid');
+            
+            if (goals.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon">🎯</div>
+                        <h3 class="empty-title">No study goals yet</h3>
+                        <p class="empty-text">Create your first study goal to start tracking your academic progress!</p>
+                        <button class="btn btn-primary" onclick="openGoalModal()">Create Your First Goal</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = goals.map(goal => {
+                const progress = goal.study_hours_planned > 0 
+                    ? Math.round((goal.study_hours_completed / goal.study_hours_planned) * 100) 
+                    : 0;
+                
+                const daysLeft = Math.ceil((new Date(goal.target_date) - new Date()) / (1000 * 60 * 60 * 24));
+
+                const priorityColors = {
+                    high: 'from-red-400 to-orange-500',
+                    medium: 'from-orange-400 to-yellow-500',
+                    low: 'from-green-400 to-emerald-500'
+                };
+
+                return `
+                    <div class="goal-card">
+                        <div style="height: 6px; background: linear-gradient(90deg, ${priorityColors[goal.priority]});"></div>
+                        <div class="goal-card-header">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <div style="flex: 1;">
+                                    <h3 class="goal-title">${goal.title}</h3>
+                                    ${goal.subject ? `<p class="goal-subject">${goal.subject}</p>` : ''}
+                                </div>
+                                <span class="badge badge-status">${formatStatus(goal.status)}</span>
+                            </div>
+                            ${goal.description ? `<p class="goal-description">${goal.description}</p>` : ''}
+                            <div style="margin-top: 16px;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress}%"></div>
+                                </div>
+                                <div class="progress-text">
+                                    <span>Progress</span>
+                                    <span style="font-weight: 600; color: #3b82f6;">${progress}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 14px; color: #6b7280;">
+                                <span>📅 Due ${formatDate(goal.target_date)}</span>
+                                ${goal.study_hours_planned ? `<span>⏰ ${goal.study_hours_completed}h / ${goal.study_hours_planned}h</span>` : ''}
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; gap: 8px;">
+                                    ${daysLeft >= 0 ? `<span class="badge" style="background: ${daysLeft <= 3 ? '#fee2e2' : '#dbeafe'}; color: ${daysLeft <= 3 ? '#991b1b' : '#1e40af'};">${daysLeft} days left</span>` : ''}
+                                    <span class="badge badge-priority">${formatPriority(goal.priority)}</span>
+                                </div>
+                                <button class="btn" style="padding: 8px 16px; background: rgba(147, 51, 234, 0.1); color: #9333ea;" onclick="editGoal(${goal.id})">✏️ Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Achievements Rendering
+        function renderAchievements() {
+            const container = document.getElementById('achievementsContainer');
+            
+            const categories = {
+                goals: { title: "🎯 Goal Master", color: "from-purple-500 to-pink-500" },
+                focus: { title: "⚡ Focus Warrior", color: "from-orange-500 to-red-500" },
+                streak: { title: "🔥 Streak Champion", color: "from-green-500 to-emerald-500" },
+                collaboration: { title: "💥 Social Scholar", color: "from-blue-500 to-cyan-500" }
+            };
+
+            container.innerHTML = Object.entries(categories).map(([category, config]) => {
+                const categoryAchievements = achievements.filter(a => a.category === category);
+                
+                return `
+                    <div style="margin-bottom: 48px;">
+                        <h2 style="font-size: 24px; font-weight: bold; color: #1f2937; margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
+                            ${config.title}
+                            <div style="height: 4px; flex: 1; background: linear-gradient(90deg, ${config.color}); border-radius: 2px;"></div>
+                        </h2>
+                        <div class="goals-grid">
+                            ${categoryAchievements.map(achievement => `
+                                <div class="card" style="border: 0; ${achievement.unlocked ? `background: linear-gradient(135deg, ${config.color}); color: white;` : 'background: #f3f4f6; color: #9ca3af;'}">
+                                    <div class="card-content" style="text-align: center; position: relative;">
+                                        ${achievement.unlocked ? 
+                                            '<div style="position: absolute; top: 0; right: 0; background: rgba(255,255,255,0.2); padding: 8px; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">🏆</div>' : 
+                                            '<div style="position: absolute; top: 0; right: 0; color: #d1d5db; font-size: 20px;">🔒</div>'
+                                        }
+                                        <div style="font-size: 48px; margin-bottom: 16px; ${!achievement.unlocked ? 'filter: grayscale(100%); opacity: 0.5;' : ''}">${achievement.icon}</div>
+                                        <h3 style="font-size: 20px; font-weight: bold; margin-bottom: 8px;">${achievement.title}</h3>
+                                        <p style="font-size: 14px; margin-bottom: 16px; ${achievement.unlocked ? 'opacity: 0.9;' : ''}">${achievement.desc}</p>
+                                        <span class="badge" style="background: ${achievement.unlocked ? 'rgba(255,255,255,0.2)' : '#e5e7eb'}; color: ${achievement.unlocked ? 'white' : '#6b7280'}; border: 1px solid ${achievement.unlocked ? 'rgba(255,255,255,0.3)' : '#d1d5db'};">
+                                            +${achievement.points} XP
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Streaks Rendering
+        function renderStreaks() {
+            const container = document.getElementById('weeklyActivityGrid');
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date().getDay();
+            
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px;">
+                    ${days.map((day, index) => {
+                        const isToday = index === today;
+                        const hasActivity = index <= today;
+                        const minutes = hasActivity ? Math.floor(Math.random() * 120) + 30 : 0;
+                        
+                        return `
+                            <div style="
+                                padding: 16px;
+                                border-radius: 16px;
+                                text-align: center;
+                                transition: all 0.3s ease;
+                                ${isToday ? 
+                                    'background: linear-gradient(135deg, #a855f7, #ec4899); color: white; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);' : 
+                                    hasActivity ? 
+                                        'background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 1px solid #6ee7b7;' : 
+                                        'background: #f3f4f6; border: 1px solid #e5e7eb;'
+                                }
+                            ">
+                                <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">${day}</div>
+                                <div style="font-size: 18px; font-weight: bold; margin-bottom: 4px;">${index < days.length ? new Date().getDate() - (today - index) : ''}</div>
+                                ${hasActivity ? `
+                                    <div style="font-size: 12px; font-weight: 500; ${isToday ? 'opacity: 0.9;' : 'color: #059669;'}">${minutes}m</div>
+                                    <div style="font-size: 20px; margin-top: 4px;">${['😊', '🎯', '💪', '🔥', '⚡'][Math.floor(Math.random() * 5)]}</div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // Profile Rendering
+        function renderProfile() {
+            loadProfile();
+        }
+
+        function loadProfile() {
+            if (!currentUser) return;
+
+            // Find full user data
+            const user = users.find(u => u.id === currentUser.id);
+            if (!user) return;
+
+            // Update profile display
+            document.getElementById('profileAvatar').textContent = getInitials(user.name);
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileEmail').textContent = user.email;
+
+            // Load form data
+            document.getElementById('profileFullName').value = user.name;
+            document.getElementById('profileEmailInput').value = user.email;
+            document.getElementById('profileBio').value = user.bio || '';
+            document.getElementById('profilePhone').value = user.phone || '';
+            document.getElementById('profileField').value = user.studyField || '';
+            document.getElementById('profileEducation').value = user.education || '';
+        }
+
+        // Profile Form Submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) return;
+
+            const successMsg = document.getElementById('profileSuccess');
+            
+            // Update user data
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].name = document.getElementById('profileFullName').value;
+                users[userIndex].email = document.getElementById('profileEmailInput').value;
+                users[userIndex].bio = document.getElementById('profileBio').value;
+                users[userIndex].phone = document.getElementById('profilePhone').value;
+                users[userIndex].studyField = document.getElementById('profileField').value;
+                users[userIndex].education = document.getElementById('profileEducation').value;
+
+                // Update current user
+                currentUser.name = users[userIndex].name;
+                currentUser.email = users[userIndex].email;
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+                // Update UI
+                updateUserCard();
+                loadProfile();
+
+                // Show success message
+                successMsg.textContent = '✅ Profile updated successfully!';
+                successMsg.classList.add('show');
+
+                setTimeout(() => {
+                    successMsg.classList.remove('show');
+                }, 3000);
+            }
+        });
+
+        // Password Change Form
+        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!currentUser) return;
+
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmNewPassword').value;
+            const errorMsg = document.getElementById('passwordError');
+            const successMsg = document.getElementById('passwordSuccess');
+
+            // Reset messages
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+
+            // Find user
+            const user = users.find(u => u.id === currentUser.id);
+            if (!user) return;
+
+            // Validate current password
+            if (user.password !== currentPassword) {
+                errorMsg.textContent = '❌ Current password is incorrect!';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            // Validate new passwords match
+            if (newPassword !== confirmPassword) {
+                errorMsg.textContent = '❌ New passwords do not match!';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            // Validate password length
+            if (newPassword.length < 6) {
+                errorMsg.textContent = '❌ Password must be at least 6 characters long!';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            // Update password
+            user.password = newPassword;
+
+            // Show success
+            successMsg.textContent = '✅ Password changed successfully!';
+            successMsg.classList.add('show');
+
+            // Reset form
+            this.reset();
+
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        });
+
+        // Delete Account Function
+        function deleteAccount() {
+            if (confirm('⚠️ Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently deleted.')) {
+                if (confirm('⚠️ This is your final warning. Are you absolutely sure?')) {
+                    // Remove user from users array
+                    users = users.filter(u => u.id !== currentUser.id);
+                    
+                    // Clear session and logout
+                    currentUser = null;
+                    sessionStorage.removeItem('currentUser');
+                    
+                    alert('✅ Your account has been deleted successfully.');
+                    showLogin();
+                }
+            }
+        }
+
+        // Modal Functions
+        function openGoalModal(goalId = null) {
+            editingGoalId = goalId;
+            const modal = document.getElementById('goalModal');
+            const form = document.getElementById('goalForm');
+            const title = document.getElementById('modalTitle');
+
+            if (goalId) {
+                const goal = goals.find(g => g.id === goalId);
+                if (goal) {
+                    title.textContent = 'Edit Study Goal';
+                    document.getElementById('goalTitle').value = goal.title;
+                    document.getElementById('goalSubject').value = goal.subject || '';
+                    document.getElementById('goalDescription').value = goal.description || '';
+                    document.getElementById('goalTargetDate').value = goal.target_date;
+                    document.getElementById('goalHours').value = goal.study_hours_planned || '';
+                    document.getElementById('goalPriority').value = goal.priority;
+                    document.getElementById('goalStatus').value = goal.status;
+                }
+            } else {
+                title.textContent = 'Create New Study Goal';
+                form.reset();
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeGoalModal() {
+            document.getElementById('goalModal').classList.remove('active');
+            editingGoalId = null;
+        }
+
+        function editGoal(goalId) {
+            openGoalModal(goalId);
+        }
+
+        // Form Submission
+        document.getElementById('goalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const goalData = {
+                title: document.getElementById('goalTitle').value,
+                subject: document.getElementById('goalSubject').value,
+                description: document.getElementById('goalDescription').value,
+                target_date: document.getElementById('goalTargetDate').value,
+                study_hours_planned: parseInt(document.getElementById('goalHours').value) || 0,
+                priority: document.getElementById('goalPriority').value,
+                status: document.getElementById('goalStatus').value
+            };
+
+            if (editingGoalId) {
+                const index = goals.findIndex(g => g.id === editingGoalId);
+                if (index !== -1) {
+                    goals[index] = { ...goals[index], ...goalData };
+                }
+            } else {
+                const newGoal = {
+                    ...goalData,
+                    id: Date.now(),
+                    study_hours_completed: 0,
+                    created_at: new Date().toISOString()
+                };
+                goals.unshift(newGoal);
+            }
+
+            closeGoalModal();
+            renderPageContent(currentPage);
+        });
+
+        // Utility Functions
+        function formatStatus(status) {
+            const statusMap = {
+                not_started: 'Not Started',
+                in_progress: 'In Progress',
+                completed: 'Completed',
+                paused: 'Paused'
+            };
+            return statusMap[status] || status;
+        }
+
+        function formatPriority(priority) {
+            const priorityMap = {
+                high: 'High',
+                medium: 'Medium',
+                low: 'Low'
+            };
+            return priorityMap[priority] || priority;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        function logout() {
+            alert('Logout functionality would be implemented here');
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const page = this.dataset.page;
+                if (page) {
+                    navigateToPage(page);
+                }
+            });
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('goalModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeGoalModal();
+            }
+        });
+
+        // Goal search
+        document.getElementById('goalSearch')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredGoals = goals.filter(goal => 
+                goal.title.toLowerCase().includes(searchTerm) ||
+                (goal.subject && goal.subject.toLowerCase().includes(searchTerm))
+            );
+            // Re-render with filtered goals (simplified - you can enhance this)
+            renderGoals();
+        });
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+</html>
